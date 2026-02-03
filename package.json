@@ -1,6 +1,6 @@
 {
-  "name": "itwin-web-viewer-template",
-  "version": "5.0.0",
+  "name": "itwin-scenes-tutorial",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "@bentley/icons-generic": "^1.0.13",
@@ -58,6 +58,10 @@
     "typescript": "~5.6.2",
     "vite": "^7.0.1",
     "vite-plugin-static-copy": "^3.1.0"
+  },
+  "overrides": {
+    "lodash": "^4.17.23",
+    "seroval": "^1.5.0"
   },
   "scripts": {
     "build": "tsc -b && vite build",
