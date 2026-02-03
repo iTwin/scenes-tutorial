@@ -13,6 +13,7 @@ import {
 import {
   FitViewTool,
   IModelApp,
+  IModelConnection,
   type ScreenViewport,
   StandardViewId,
 } from "@itwin/core-frontend";
@@ -25,8 +26,11 @@ import {
   MeasureToolsUiItemsProvider,
 } from "@itwin/measure-tools-react";
 import { selectionStorage } from "../selectionStorage";
-import { propertyGridUiProvider, treeWidgetUiProvider } from "./UiProviders";
+import { propertyGridUiProvider } from "./UiProviders";
 import { useAuthorizationContext } from "./Authorization";
+import { ScenesWidgetProvider } from "./ScenesWidget";
+import { ScenesClient } from "./ScenesClient";
+import { ScenesCache } from "./ScenesCache";
 
 interface AppProps {
   iTwinId: string;
@@ -45,6 +49,15 @@ export function App({ iTwinId, iModelId, changesetId }: AppProps) {
     MeasurementActionToolbar.setDefaultActionProvider();
   }, []);
 
+  const onIModelReady = useCallback(
+    async (iModelConnection: IModelConnection) => {
+      // Populate the information needed for this app.
+      await ScenesClient.populateContext(iModelConnection);
+      await ScenesCache.populateRealityModels(iModelConnection);
+    },
+    [],
+  );
+
   return (
     <Viewer
       iTwinId={iTwinId}
@@ -54,6 +67,7 @@ export function App({ iTwinId, iModelId, changesetId }: AppProps) {
       viewCreatorOptions={viewCreatorOptions}
       enablePerformanceMonitors={true} // see description in the README (https://www.npmjs.com/package/@itwin/web-viewer-react)
       onIModelAppInit={onIModelAppInit}
+      onIModelConnected={onIModelReady}
       mapLayerOptions={{
         BingMaps: {
           key: "key",
@@ -61,6 +75,7 @@ export function App({ iTwinId, iModelId, changesetId }: AppProps) {
         },
       }}
       uiProviders={[
+        new ScenesWidgetProvider(),
         new ViewerNavigationToolsProvider(),
         new ViewerContentToolsProvider({
           vertical: {
@@ -69,7 +84,6 @@ export function App({ iTwinId, iModelId, changesetId }: AppProps) {
         }),
         new ViewerStatusbarItemsProvider(),
         new MeasureToolsUiItemsProvider(),
-        treeWidgetUiProvider,
         propertyGridUiProvider,
       ]}
       selectionStorage={selectionStorage}
@@ -96,7 +110,7 @@ function viewConfiguration(viewPort: ScreenViewport) {
           ViewerPerformance.addMeasure(
             "TileTreesLoaded",
             "ViewerStarting",
-            "TilesLoaded"
+            "TilesLoaded",
           );
           clearInterval(intvl);
           resolve(true);
