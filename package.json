@@ -1,6 +1,6 @@
 {
-  "name": "itwin-web-viewer-template",
-  "version": "5.0.0",
+  "name": "itwin-scenes-tutorial",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "@bentley/icons-generic": "^1.0.13",
